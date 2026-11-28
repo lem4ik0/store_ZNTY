@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+User
+Admin
+}
+
+model User{
+id Int @id @unique @default(autoincrement()) @map("user_id")
+
+username String @unique   @map("user_name")
+
+email String @unique    @map("user_email")
+
+password String   @map("user_password")
+
+role Role @default(User)
+
+createdAt DateTime @default(now()) @map("created_at")
+updatedAt DateTime @updatedAt @map("updated_at")
+
+
+@@map("users")
+}
+
+
