@@ -2,6 +2,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary } from 'cloudinary';
+import { ChangeDesc } from './dto/change.dto.js';
 
 
 @Injectable()
@@ -65,6 +66,23 @@ export class ProfileService {
             },
             select:{
                 avatar:true,
+            }
+        })
+    }
+
+
+    async changeDesc(userEmail:string, dto:ChangeDesc){
+        return await this.prismaService.user.update({
+            where:{
+                email:userEmail,
+            },
+            data:{
+                dto,
+            },
+            select:{
+                username:true,
+                city:true,
+                description:true,
             }
         })
     }
