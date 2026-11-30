@@ -1,5 +1,5 @@
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Controller, UseGuards, Body, Get, Post, Patch, Req, HttpCode, HttpStatus, UseInterceptors, UploadedFile, BadRequestException, ParseFilePipe, FileTypeValidator } from '@nestjs/common';
+import { Controller, UseGuards, Body, Get, Post, Patch, Req, HttpCode, HttpStatus, UseInterceptors, UploadedFile, BadRequestException, ParseFilePipe, FileTypeValidator, Param } from '@nestjs/common';
 import { ProfileService } from './profile.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import type { Request } from 'express';
@@ -19,7 +19,7 @@ export class ProfileController {
     description:"Get data about profile"
   })
   @Get(':id')
-  getProfile(@Body() id: string) {
+  getProfile(@Param('id') id: string) {
     return this.profileService.getProfile(Number(id));
   }
 
@@ -52,7 +52,7 @@ export class ProfileController {
   })
   @Patch('change-description')
   @UseGuards(JwtAuthGuard)
-  changeDesc(req:AuthenticatedRequest, dto: ChangeDesc){
+  changeDesc(@Req() req: AuthenticatedRequest, @Body() dto: ChangeDesc) {
     return this.profileService.changeDesc(req.user.email,dto)
   }
 }

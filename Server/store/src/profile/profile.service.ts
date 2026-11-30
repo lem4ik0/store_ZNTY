@@ -76,9 +76,8 @@ export class ProfileService {
             where:{
                 email:userEmail,
             },
-            data:{
-                dto,
-            },
+            data: dto,
+            
             select:{
                 username:true,
                 city:true,

@@ -31,11 +31,59 @@ rating Int @default(0) @map("user_rating")
 
 role Role @default(User)
 
+reviews Review[]
+
+products Product[] 
+
+
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
 
 
 @@map("users")
+}
+
+
+model Product{
+id Int @id @unique @default(autoincrement()) @map("product_id")
+
+title String @map("title_of_product")
+
+price Int @map("price_of_product")
+
+description String @map("description_of_product")
+
+images String[] @map("images_of_product")
+
+userId Int @map("user_id")
+
+user User @relation(fields: [userId], references: [id])
+
+reviews Review[]
+
+createdAt DateTime @default(now()) @map("created_at")
+updatedAt DateTime @updatedAt @map("updated_at")
+
+@@map("products")
+}
+
+model Review{
+id Int @id @unique @default(autoincrement()) @map("review_id")
+
+description String @map("description_of_review")
+
+userId Int @map("user_id")
+
+user User @relation(fields:[userId],references: [id])
+
+productId Int @map("product_id")
+
+product Product @relation(fields: [productId], references: [id])
+
+createdAt DateTime @default(now()) @map("created_at")
+updatedAt DateTime @updatedAt @map("updated_at")
+
+@@map("reviews")
 }
 
 
