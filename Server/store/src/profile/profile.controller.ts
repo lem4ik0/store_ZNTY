@@ -1,7 +1,7 @@
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Controller, UseGuards, Body, Get, Post, Req, HttpCode, HttpStatus, UseInterceptors, UploadedFile, BadRequestException, ParseFilePipe, FileTypeValidator } from '@nestjs/common';
 import { ProfileService } from './profile.service.js';
-import { JwtAuthGuard } from '../../auth/guards/jwt.guard.js';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import type { Request } from 'express';
 
 type AuthenticatedRequest = Request & {
