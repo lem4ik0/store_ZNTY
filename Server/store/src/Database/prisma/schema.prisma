@@ -21,6 +21,14 @@ email String @unique    @map("user_email")
 
 password String   @map("user_password")
 
+city String?  @map("user_city")
+
+avatar String  @default("https://res.cloudinary.com/hfgimr5m/image/upload/f_auto/q_auto/default-avatar-profile-icon-social-media-user-photo-vector.jpg") @map("user_avatar_url") 
+
+description String? @map("user_description")
+
+rating Int @default(0) @map("user_rating")
+
 role Role @default(User)
 
 createdAt DateTime @default(now()) @map("created_at")
