@@ -28,7 +28,7 @@ export class ProfileController {
   @ApiOperation({
     summary:"Update Avatar",
   })
-  @Post('update-avatar')
+  @Patch('avatar')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(FileInterceptor('avatar',{
@@ -52,7 +52,7 @@ export class ProfileController {
     summary:"Change description",
     description:"Change some information about your account"
   })
-  @Patch('change-description')
+  @Patch()
   @UseGuards(JwtAuthGuard)
   changeDesc(@Req() req: AuthenticatedRequest, @Body() dto: ChangeDesc) {
     return this.profileService.changeDesc(req.user.email,dto)
