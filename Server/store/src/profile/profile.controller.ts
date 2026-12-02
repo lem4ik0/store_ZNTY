@@ -1,12 +1,14 @@
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Controller, UseGuards, Body, Get, Post, Patch, Req, HttpCode, HttpStatus, UseInterceptors, UploadedFile, BadRequestException, ParseFilePipe, FileTypeValidator, Param } from '@nestjs/common';
+import { Controller, UseGuards, Body, Get, Post, Patch, Req, HttpCode, HttpStatus, UseInterceptors, UploadedFile, BadRequestException, ParseFilePipe, FileTypeValidator, Param, Global } from '@nestjs/common';
 import { ProfileService } from './profile.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import type { Request } from 'express';
 import { ChangeDesc } from './dto/change.dto.js';
 import { ApiOperation } from '@nestjs/swagger';
 
-type AuthenticatedRequest = Request & {
+
+
+export type AuthenticatedRequest = Request & {
   user: { email: string };
 };
 

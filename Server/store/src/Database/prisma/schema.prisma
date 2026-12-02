@@ -12,6 +12,53 @@ User
 Admin
 }
 
+enum Category {
+Smartphones
+Laptops
+Audio
+Cameras
+Gaming
+Kitchen
+Climate
+Apartments
+Houses
+Land
+Commercial
+Cars
+Trucks
+Motorcycles
+Tires
+Clothing
+Shoes
+Watches
+Jewelry
+Strollers
+Toys
+School
+Decor
+Garden
+Materials
+Plumbing
+PowerTools
+HandTools
+Bicycles
+Camping
+Fishing
+Music
+Books
+Cosmetics
+Health
+Dogs
+Cats
+PetSupplies
+Repair
+Moving
+Tutoring
+Vacancies
+Resumes
+}
+
+
 model User{
 id Int @id @unique @default(autoincrement()) @map("user_id")
 
@@ -51,7 +98,7 @@ title String @map("title_of_product")
 
 price Int @map("price_of_product")
 
-description String @map("description_of_product")
+description String? @map("description_of_product")
 
 images String[] @map("images_of_product")
 
@@ -60,6 +107,8 @@ userId Int @map("user_id")
 user User @relation(fields: [userId], references: [id])
 
 reviews Review[]
+
+Category Category? @map("category_of_product")
 
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
