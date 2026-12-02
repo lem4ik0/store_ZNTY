@@ -72,6 +72,16 @@ export class ProfileService {
 
 
     async changeDesc(userEmail:string, dto:ChangeDesc){
+
+            const user = await this.prismaService.user.findUnique({
+                where:{
+                    username:dto.username,
+                },
+            })
+            if(user){
+                throw new NotFoundException('Username already exists')
+            }
+
         return await this.prismaService.user.update({
             where:{
                 email:userEmail,
