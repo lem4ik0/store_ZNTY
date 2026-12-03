@@ -7,6 +7,7 @@ export type AttributeDefinition = {
   label: string
   type: 'text' | 'number' | 'select' | 'boolean'
   filterable: boolean
+  searchable?: boolean
   options?: string[]
   unit?: string
 }
@@ -36,6 +37,7 @@ export type ListingSummary = {
   images: string[]
   categorySlug: string
   status: ListingStatus
+  description?: string
   createdAt: string
 }
 
@@ -45,4 +47,33 @@ export type ListingDetail = ListingSummary & {
   userId: EntityId
   user: SellerSummary
   updatedAt: string
+}
+
+export type SearchSuggestionCategory = {
+  id: EntityId
+  slug: string
+  name: string
+}
+
+export type SearchSuggestion = {
+  id: string
+  query: string
+  category: SearchSuggestionCategory | null
+  parentsCategory: SearchSuggestionCategory[]
+}
+
+export type CategoryRef = {
+  id: EntityId
+  slug: string
+  name: string
+}
+
+export type CategoryNode = {
+  current: Category | null
+  parents: CategoryRef[]
+  children: CategoryRef[]
+}
+
+export type CategoryFacet = CategoryRef & {
+  count: number
 }

@@ -1,10 +1,12 @@
 const API_URL = import.meta.env.VITE_API_URL
 
+type ParamPrimitive = string | number | boolean | undefined | null
+
 type RequestOptions = {
   method?: string
   headers?: Record<string, string>
   body?: unknown
-  params?: Record<string, string | number | boolean | undefined | null>
+  params?: Record<string, ParamPrimitive | Record<string, ParamPrimitive>>
   signal?: AbortSignal
 }
 
@@ -14,17 +16,24 @@ function buildUrlWithParams(
 ): string {
   if (!params) return url
 
-  const entries = Object.entries(params).filter(
-    ([, value]) => value !== undefined && value !== null && value !== '',
-  )
+  const searchParams = new URLSearchParams()
 
-  if (entries.length === 0) return url
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === '') continue
 
-  const queryString = new URLSearchParams(
-    entries.map(([key, value]) => [key, String(value)]),
-  ).toString()
+    if (typeof value === 'object') {
+      for (const [subKey, subVal] of Object.entries(value)) {
+        if (subVal !== undefined && subVal !== null && subVal !== '') {
+          searchParams.append(`${key}[${subKey}]`, String(subVal))
+        }
+      }
+    } else {
+      searchParams.append(key, String(value))
+    }
+  }
 
-  return `${url}?${queryString}`
+  const queryString = searchParams.toString()
+  return queryString ? `${url}?${queryString}` : url
 }
 
 async function fetchApi<T>(

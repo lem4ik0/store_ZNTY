@@ -13,6 +13,10 @@ export const listingSearchSchema = z.object({
   city: z.string().optional().catch(undefined),
   minPrice: optionalPrice,
   maxPrice: optionalPrice,
+  attrs: z
+    .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+    .optional()
+    .catch(undefined),
   sort: z
     .enum(['newest', 'price_asc', 'price_desc'])
     .default('newest')
