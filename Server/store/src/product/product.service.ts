@@ -1,6 +1,7 @@
 import { PrismaService } from './../prisma/prisma.service.js';
 import { Injectable } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto.js';
+import { ChangeProductDto } from './dto/change-product.dto.js';
 import { v2 as cloudinary } from 'cloudinary';
 
 
@@ -51,5 +52,39 @@ export class ProductService {
                 images:true,
             }
         });
+    }
+
+    async changeProduct(productId:number, userEmail:string, dto:ChangeProductDto, files?:Buffer[]){
+        const newImages = files?.length ? await Promise.all(
+            files.map(file => this.uploadImage(file))
+        ) : [];
+
+        const product = await this.prismaService.product.findUnique({
+            where:{
+                id: productId,
+            },
+        })
+
+        if(!product){
+            throw new Error('Product not found');
+        }
+
+        return this.prismaService.product.update({
+            where:{
+                id: productId,
+            },
+            data:{
+                ...dto,
+                images:[...product.images,...newImages],
+            connect:{
+                user:{
+                    email: userEmail
+                }
+            }
+        }
+        
+            
+        })
+
     }
 }

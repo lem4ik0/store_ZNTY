@@ -59,6 +59,15 @@ Resumes
 }
 
 
+enum Rating {
+One   @map("1")
+Two   @map("2")
+Three @map("3")
+Four  @map("4")
+Five  @map("5")
+}
+
+
 model User{
 id Int @id @unique @default(autoincrement()) @map("user_id")
 
@@ -74,7 +83,7 @@ avatar String  @default("https://res.cloudinary.com/hfgimr5m/image/upload/f_auto
 
 description String? @map("user_description")
 
-rating Int @default(0) @map("user_rating")
+rating Rating @default(One) @map("user_rating")
 
 role Role @default(User)
 
@@ -113,13 +122,15 @@ Category Category? @map("category_of_product")
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
 
-@@map("products")
+@@map("products") 
 }
 
 model Review{
 id Int @id @unique @default(autoincrement()) @map("review_id")
 
 description String @map("description_of_review")
+
+rating Rating @map("rating_of_review")
 
 userId Int @map("user_id")
 
@@ -132,6 +143,7 @@ product Product @relation(fields: [productId], references: [id])
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
 
+@@unique([userId, productId])
 @@map("reviews")
 }
 
