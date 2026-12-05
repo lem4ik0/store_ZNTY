@@ -133,7 +133,7 @@ export class ListingService {
         }
 
         return{
-            ...listing,
+            listing,
             user
         };
     }
