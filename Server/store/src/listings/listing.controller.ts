@@ -1,4 +1,4 @@
-import { Controller, HttpCode, HttpStatus, Param, Post, UseGuards, ParseFilePipe, FileTypeValidator, UploadedFiles, Req, Body, UseInterceptors, Patch } from '@nestjs/common';
+import { Controller, HttpCode, HttpStatus, Param, Post, UseGuards, ParseFilePipe, FileTypeValidator, UploadedFiles, Req, Body, UseInterceptors, Patch, Get } from '@nestjs/common';
 import { ListingService } from './listing.service.js';
 import { CreateListingDto } from './dto/create-listing.dto.js';
 import type {AuthenticatedRequest} from '../profile/profile.controller.js'
@@ -7,7 +7,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiOperation } from '@nestjs/swagger';
 import { ChangeListingDto } from './dto/change-listing.dto.js';
 
-@Controller('listing')
+@Controller('listings')
 export class ListingController {
   constructor(private readonly listingService: ListingService) {}
 
@@ -47,4 +47,22 @@ return this.listingService.createListing(req.user.email, dto, files.map(file => 
   })) @Param('listingId') listingId: number,files?: Express.Multer.File[]) {
     return this.listingService.changeListing(listingId,req.user.email,dto,files?.map(file => file.buffer))
 }
+
+// @Get()
+// @UseGuards(JwtAuthGuard)
+// getAllListings(@Req() req: AuthenticatedRequest) {
+//   return this.listingService.getAllListings(req.user.email);
+// }
+
+@ApiOperation({
+    summary:"Get Listing",
+    description:"Get listing information by ID"
+  })
+@Get('listings/:listingId')
+@UseGuards(JwtAuthGuard)
+getListing(@Param('listingId') listingId: number, @Req() req: AuthenticatedRequest) {
+  return this.listingService.getListingById(listingId, req.user.email);
+}
+
+
 }

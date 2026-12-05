@@ -47,7 +47,7 @@ export class ListingService {
             select:{
                 title:true,
                 price:true,
-                Category:true,
+                categories:true,
                 description:true,
                 images:true,
             }
@@ -86,5 +86,55 @@ export class ListingService {
             
         })
 
+    }
+
+
+    async getListingById(listingId:number, userEmail:string){
+        const listing = await this.prismaService.listing.findUnique({
+            where:{
+                id: listingId,
+            },
+            select:{
+                id:true,
+                title:true,
+                price:true,
+                description:true,
+                images:true,
+                city:true,
+                status:true,
+                userId:true,
+                categories:true,
+                reviews:true,
+                createdAt:true,
+                updatedAt:true,
+            }
+        })
+
+        if(!listing){
+            throw new Error('Listing not found');
+        }
+
+        const user = await this.prismaService.user.findUnique({
+            where:{
+                email: userEmail,
+            },
+            select:{
+                id:true,
+                username:true,
+                avatar:true,
+                city:true,
+                rating:true,
+                createdAt:true,
+            }
+        });
+
+        if(!user){
+            throw new Error('User not found');
+        }
+
+        return{
+            ...listing,
+            user
+        };
     }
 }

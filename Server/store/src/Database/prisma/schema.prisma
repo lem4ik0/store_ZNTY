@@ -12,59 +12,20 @@ User
 Admin
 }
 
-enum Category {
-Smartphones
-Laptops
-Audio
-Cameras
-Gaming
-Kitchen
-Climate
-Apartments
-Houses
-Land
-Commercial
-Cars
-Trucks
-Motorcycles
-Tires
-Clothing
-Shoes
-Watches
-Jewelry
-Strollers
-Toys
-School
-Decor
-Garden
-Materials
-Plumbing
-PowerTools
-HandTools
-Bicycles
-Camping
-Fishing
-Music
-Books
-Cosmetics
-Health
-Dogs
-Cats
-PetSupplies
-Repair
-Moving
-Tutoring
-Vacancies
-Resumes
-}
-
-
 enum Rating {
 One   @map("1")
 Two   @map("2")
 Three @map("3")
 Four  @map("4")
 Five  @map("5")
+}
+
+
+enum Status {
+draft
+active
+reserved
+sold
 }
 
 
@@ -83,7 +44,7 @@ avatar String  @default("https://res.cloudinary.com/hfgimr5m/image/upload/f_auto
 
 description String? @map("user_description")
 
-rating Rating @default(One) @map("user_rating")
+rating Float @map("user_rating")
 
 role Role @default(User)
 
@@ -111,13 +72,18 @@ description String? @map("description_of_listing")
 
 images String[] @map("images_of_listing")
 
+city String @map("city_of_listing")
+
+status Status @default(draft) @map("status_of_listing")
+
 userId Int @map("user_id")
 
 user User @relation(fields: [userId], references: [id])
 
 reviews Review[]
 
-Category Category? @map("category_of_listing")
+categories Category[]
+
 
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
@@ -145,6 +111,48 @@ updatedAt DateTime @updatedAt @map("updated_at")
 
 @@unique([userId, listingId])
 @@map("reviews")
+}
+
+
+model Category{
+id Int @id @unique @default(autoincrement()) @map("category_id")
+
+slug String @unique @map("category_slug")
+
+name String @unique @map("category_name")
+
+parentId Int? @map("parent_category_id")
+
+listings Listing[]
+
+attributes CategoryAttribute[]
+
+@@map("categories")
+}
+
+
+model CategoryAttribute{
+id Int @id @unique @default(autoincrement()) @map("category_attribute_id")
+
+categoryId Int @map("category_id")
+
+category Category @relation(fields: [categoryId], references: [id])
+
+key String @map("attribute_key")
+
+label String @map("attribute_label")
+
+type String @map("attribute_type")
+
+filterable Boolean @default(false) @map("attribute_filterable")
+
+searchable Boolean @default(false) @map("attribute_searchable")
+
+options String[] @map("attribute_options")
+
+unit String? @map("attribute_unit")
+
+@@map("category_attributes")
 }
 
 

@@ -1,5 +1,4 @@
 import { IsNotEmpty, IsNumber, IsString, IsOptional, IsEnum } from "class-validator"
-import { Category } from "../../Database/generated/prisma/enums.js"
 
 export class CreateListingDto {
     @IsNotEmpty()
@@ -13,13 +12,13 @@ export class CreateListingDto {
 
 
     @IsOptional()
-    @IsEnum(Category)
-    Category?: Category
-
-    
-    @IsOptional()
     @IsNotEmpty()
     @IsString()
     description?:string
+
+
+    @IsNotEmpty()
+    @IsString()
+    city:string
 
 }
