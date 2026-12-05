@@ -58,7 +58,7 @@ return this.listingService.createListing(req.user.email, dto, files.map(file => 
     summary:"Get Listing",
     description:"Get listing information by ID"
   })
-@Get('listings/:listingId')
+@Get(':listingId')
 @UseGuards(JwtAuthGuard)
 getListing(@Param('listingId') listingId: number, @Req() req: AuthenticatedRequest) {
   return this.listingService.getListingById(listingId, req.user.email);
