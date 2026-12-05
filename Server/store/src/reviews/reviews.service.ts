@@ -8,12 +8,12 @@ import type { ChangeReviewDto } from './dto/change-review.dto.js';
 export class ReviewsService {
     constructor(private readonly prismaService:PrismaService ) {}
 
-     createReview(productId: number, userEmail: string, dto: CreateReviewDto) {
+     createReview(listingId: number, userEmail: string, dto: CreateReviewDto) {
         return this.prismaService.review.create({
             data:{
                  ...dto,
-                product: { 
-                    connect: { id: productId }
+                listing: {
+                    connect: { id: listingId }
                  },
                   user: {
                     connect: { email: userEmail }

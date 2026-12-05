@@ -89,7 +89,7 @@ role Role @default(User)
 
 reviews Review[]
 
-products Product[] 
+listings Listing[]
 
 
 createdAt DateTime @default(now()) @map("created_at")
@@ -100,16 +100,16 @@ updatedAt DateTime @updatedAt @map("updated_at")
 }
 
 
-model Product{
-id Int @id @unique @default(autoincrement()) @map("product_id")
+model Listing{
+id Int @id @unique @default(autoincrement()) @map("listing_id")
 
-title String @map("title_of_product")
+title String @map("title_of_listing")
 
-price Int @map("price_of_product")
+price Int @map("price_of_listing")
 
-description String? @map("description_of_product")
+description String? @map("description_of_listing")
 
-images String[] @map("images_of_product")
+images String[] @map("images_of_listing")
 
 userId Int @map("user_id")
 
@@ -117,12 +117,12 @@ user User @relation(fields: [userId], references: [id])
 
 reviews Review[]
 
-Category Category? @map("category_of_product")
+Category Category? @map("category_of_listing")
 
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
 
-@@map("products") 
+@@map("listings")
 }
 
 model Review{
@@ -136,14 +136,14 @@ userId Int @map("user_id")
 
 user User @relation(fields:[userId],references: [id])
 
-productId Int @map("product_id")
+listingId Int @map("listing_id")
 
-product Product @relation(fields: [productId], references: [id])
+listing Listing @relation(fields: [listingId], references: [id])
 
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
 
-@@unique([userId, productId])
+@@unique([userId, listingId])
 @@map("reviews")
 }
 

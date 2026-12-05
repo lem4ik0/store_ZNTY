@@ -8,11 +8,11 @@ import type { CreateReviewDto } from './dto/create-review.dto.js';
 export class ReviewsController {
   constructor(private readonly reviewsService: ReviewsService) {}
 
-  @Post(':productId')
+  @Post(':listingId')
   @HttpCode(HttpStatus.CREATED)
   @UseGuards(JwtAuthGuard)
-  createReview(@Param('productId') productId: string, @Req() req: AuthenticatedRequest, @Body() dto: CreateReviewDto) {
-    return this.reviewsService.createReview(Number(productId), req.user.email, dto);
+  createReview(@Param('listingId') listingId: string, @Req() req: AuthenticatedRequest, @Body() dto: CreateReviewDto) {
+    return this.reviewsService.createReview(Number(listingId), req.user.email, dto);
   }
 
   @Patch(':reviewId')
