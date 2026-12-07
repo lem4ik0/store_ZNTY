@@ -12,20 +12,19 @@ User
 Admin
 }
 
-enum Rating {
-One   @map("1")
-Two   @map("2")
-Three @map("3")
-Four  @map("4")
-Five  @map("5")
-}
-
-
 enum Status {
 draft
 active
 reserved
 sold
+}
+
+
+enum AttributeType {
+text
+number
+select
+boolean
 }
 
 
@@ -76,6 +75,8 @@ city String @map("city_of_listing")
 
 status Status @default(draft) @map("status_of_listing")
 
+attributes Json? @map("attributes_of_listing")
+
 userId Int @map("user_id")
 
 user User @relation(fields: [userId], references: [id])
@@ -88,6 +89,9 @@ categories Category[]
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
 
+@@index([createdAt(sort: Asc),city,price(sort: Asc),status], map: "listings_city_price_asc_status_idx")
+@@index([createdAt(sort: Desc),city,price(sort: Desc),status], map: "listings_city_price_desc_status_idx") 
+
 @@map("listings")
 }
 
@@ -96,7 +100,7 @@ id Int @id @unique @default(autoincrement()) @map("review_id")
 
 description String @map("description_of_review")
 
-rating Rating @map("rating_of_review")
+rating Int @map("rating_of_review")
 
 userId Int @map("user_id")
 
@@ -121,7 +125,9 @@ slug String @unique @map("category_slug")
 
 name String @unique @map("category_name")
 
-parentId Int? @map("parent_category_id")
+parents Category[] @relation("CategoryHierarchy")
+
+childrens Category[] @relation("CategoryHierarchy")
 
 listings Listing[]
 
@@ -142,7 +148,7 @@ key String @map("attribute_key")
 
 label String @map("attribute_label")
 
-type String @map("attribute_type")
+type AttributeType @map("attribute_type")
 
 filterable Boolean @default(false) @map("attribute_filterable")
 

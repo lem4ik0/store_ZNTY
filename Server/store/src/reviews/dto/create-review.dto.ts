@@ -1,5 +1,4 @@
-import { IsNotEmpty, IsString, IsEnum, MaxLength } from "class-validator";
-import { Rating } from "../../Database/generated/prisma/enums.js";
+import { IsNotEmpty, IsString, IsEnum, MaxLength, Min, Max } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class CreateReviewDto {
@@ -15,7 +14,9 @@ export class CreateReviewDto {
     @ApiProperty({
     description: "Rating for the review",
 })
+    
     @IsNotEmpty()
-    @IsEnum(Rating)
-     rating: Rating;
+    @Min(1)
+    @Max(5)
+     rating: number;
 }

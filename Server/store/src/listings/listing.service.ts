@@ -3,7 +3,15 @@ import { Injectable } from '@nestjs/common';
 import { CreateListingDto } from './dto/create-listing.dto.js';
 import { ChangeListingDto } from './dto/change-listing.dto.js';
 import { v2 as cloudinary } from 'cloudinary';
+import { FiltersListingDto } from './dto/filters-listing.dto.js';
 
+
+export enum ListingSort {
+  price_asc = 'price_asc',
+  price_desc = 'price_desc',
+  newest = 'newest',
+  oldest = 'oldest',
+}
 
 @Injectable()
 export class ListingService {
@@ -89,7 +97,118 @@ export class ListingService {
     }
 
 
-    async getListingById(listingId:number, userEmail:string){
+    async getAllListings(){
+        return this.prismaService.listing.findMany()
+    }
+
+
+    async getListingsByFilter(filters:FiltersListingDto){
+        const { q, slug, city, minPrice, maxPrice, attrs, sort, page, limit } = filters;
+        const orderBy = sort === ListingSort.price_asc ? {price: 'asc' as const} :
+        sort === ListingSort.price_desc ? {price:'desc' as const} :
+        sort === ListingSort.oldest ? {createdAt: 'asc' as const} : 
+        {createdAt: 'desc' as const}
+        
+        const attributeConditions = Object.entries(attrs ?? {}).map(([key,value]) => ({
+            attributes: {
+                path:[key],
+                equals: value,
+            }
+        }))
+
+        const category = await this.prismaService.category.findUnique({
+            where:{
+                slug,
+            },
+            select:{
+                id:true,
+                slug:true,
+                name:true,
+                attributes:true,
+                unit:true,
+                parents:true,
+                childrens:true,
+            }
+        })
+
+
+        const listings = await this.prismaService.listing.findMany({
+            where:{
+                ...(q && {
+                    OR:[
+                        {
+                            title:{
+                                contains:q,
+                                mode:'insensitive'
+                            },
+                           
+                        },
+                        {
+                             description:{
+                                contains:q,
+                                mode:'insensitive'
+                            }
+                        }
+                    ]
+                }),
+
+                ...(slug && {
+                    categories:{
+                        some:{
+                            slug,
+                        }
+                    }
+                }),
+
+                city,
+                price:{
+                    gte:minPrice,
+                    lte:maxPrice
+                },
+
+                ...(attributeConditions.length > 0 && {
+                    AND: attributeConditions,
+                })
+
+
+                        
+            },
+            orderBy,
+            skip:(page-1)*limit,
+            take:limit,
+            select:{
+                id:true,
+                title:true,
+                price:true,
+                city:true,
+                images:true,
+                category:{
+                    slug:true,
+                },
+                status:true,
+                description:true,
+                createdAt:true,
+            }
+            
+        })
+        const total = listings.length
+        return {
+            items:listings,
+            total,
+            page,
+            totalPages:Math.max(1,Math.ceil(total/limit)),
+            categoryContext:{
+                current:{
+                    category
+                }
+            }
+        }
+        
+    }
+    
+
+
+    async getListingById(listingId:number){
         const listing = await this.prismaService.listing.findUnique({
             where:{
                 id: listingId,
@@ -107,6 +226,15 @@ export class ListingService {
                 reviews:true,
                 createdAt:true,
                 updatedAt:true,
+                User:{
+                    select:{
+                        username:true,
+                        avatar:true,
+                        city:true,
+                        rating:true,
+                        createdAt:true,
+                    }
+                }
             }
         })
 
@@ -114,27 +242,10 @@ export class ListingService {
             throw new Error('Listing not found');
         }
 
-        const user = await this.prismaService.user.findUnique({
-            where:{
-                email: userEmail,
-            },
-            select:{
-                id:true,
-                username:true,
-                avatar:true,
-                city:true,
-                rating:true,
-                createdAt:true,
-            }
-        });
+        
 
-        if(!user){
-            throw new Error('User not found');
-        }
-
-        return{
-            listing,
-            user
-        };
+        return listing
+          
     }
 }
+

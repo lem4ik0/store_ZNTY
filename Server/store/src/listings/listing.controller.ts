@@ -1,4 +1,4 @@
-import { Controller, HttpCode, HttpStatus, Param, Post, UseGuards, ParseFilePipe, FileTypeValidator, UploadedFiles, Req, Body, UseInterceptors, Patch, Get } from '@nestjs/common';
+import { Controller, HttpCode, HttpStatus, Param, Post, UseGuards, ParseFilePipe, FileTypeValidator, UploadedFiles, Req, Body, UseInterceptors, Patch, Get, Query } from '@nestjs/common';
 import { ListingService } from './listing.service.js';
 import { CreateListingDto } from './dto/create-listing.dto.js';
 import type {AuthenticatedRequest} from '../profile/profile.controller.js'
@@ -6,6 +6,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiOperation } from '@nestjs/swagger';
 import { ChangeListingDto } from './dto/change-listing.dto.js';
+import { FiltersListingDto } from './dto/filters-listing.dto.js';
 
 @Controller('listings')
 export class ListingController {
@@ -48,11 +49,17 @@ return this.listingService.createListing(req.user.email, dto, files.map(file => 
     return this.listingService.changeListing(listingId,req.user.email,dto,files?.map(file => file.buffer))
 }
 
-// @Get()
-// @UseGuards(JwtAuthGuard)
-// getAllListings(@Req() req: AuthenticatedRequest) {
-//   return this.listingService.getAllListings(req.user.email);
-// }
+
+@ApiOperation({
+    summary:"Get All Listings",
+  })
+@Get('all')
+@UseGuards(JwtAuthGuard)
+getAllListings() {
+  return this.listingService.getAllListings();
+}
+
+
 
 @ApiOperation({
     summary:"Get Listing",
@@ -60,9 +67,14 @@ return this.listingService.createListing(req.user.email, dto, files.map(file => 
   })
 @Get(':listingId')
 @UseGuards(JwtAuthGuard)
-getListing(@Param('listingId') listingId: number, @Req() req: AuthenticatedRequest) {
-  return this.listingService.getListingById(listingId, req.user.email);
+getListing(@Param('listingId') listingId: number) {
+  return this.listingService.getListingById(listingId);
 }
 
+@Get()
+@UseGuards(JwtAuthGuard)
+getListingsByFilter(@Query()filters:FiltersListingDto){
+  return this.listingService.getListingsByFilter(filters)
+}
 
 }
