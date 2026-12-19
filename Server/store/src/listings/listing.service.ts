@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateListingDto } from './dto/create-listing.dto.js';
 import { ChangeListingDto } from './dto/change-listing.dto.js';
 import { v2 as cloudinary } from 'cloudinary';
@@ -40,15 +40,34 @@ export class ListingService {
             files.map(file => this.uploadImage(file))
         );
 
+        const { title,price,description,city,categorySlug } = dto
+
+        const category = await this.prismaService.category.findUnique({
+            where: { slug: categorySlug },
+            select: { id: true },
+    })
+
+        if (!category) {
+        throw new NotFoundException('Category not found')
+    }
+
         
 
         return this.prismaService.listing.create({
             data: {
-                ...dto,
+                title,
+                price,
+                description,
+                city,
                 images: imagesUrls,
                 user: {
                     connect: {
                         email: userEmail
+                    }
+                },
+                categories:{
+                    connect: {
+                        slug: categorySlug
                     }
                 }
             },
@@ -103,7 +122,7 @@ export class ListingService {
 
 
     async getListingsByFilter(filters:FiltersListingDto){
-        const { q, slug, city, minPrice, maxPrice, attrs, sort, page, limit } = filters;
+        const { q, slug, city, minPrice, maxPrice, attrs, sort='newest', page=1, limit=1 } = filters;
         const orderBy = sort === ListingSort.price_asc ? {price: 'asc' as const} :
         sort === ListingSort.price_desc ? {price:'desc' as const} :
         sort === ListingSort.oldest ? {createdAt: 'asc' as const} : 
@@ -168,7 +187,9 @@ export class ListingService {
 
                 ...(attributeConditions.length > 0 && {
                     AND: attributeConditions,
-                })
+                }),
+
+                status:'active',
 
 
                         
@@ -191,7 +212,54 @@ export class ListingService {
             }
             
         })
-        const total = listings.length
+        
+        const total = await this.prismaService.listing.count({
+            where:{
+                ...(q && {
+                    OR:[
+                        {
+                            title:{
+                                contains:q,
+                                mode:'insensitive'
+                            },
+                           
+                        },
+                        {
+                             description:{
+                                contains:q,
+                                mode:'insensitive'
+                            }
+                        }
+                    ]
+                }),
+
+                ...(slug && {
+                    categories:{
+                        some:{
+                            slug,
+                        }
+                    }
+                }),
+
+                city,
+                price:{
+                    gte:minPrice,
+                    lte:maxPrice
+                },
+
+                ...(attributeConditions.length > 0 && {
+                    AND: attributeConditions,
+                }),
+
+                status:'active',
+
+
+                        
+            },
+            
+        })
+
+
         return {
             items:listings,
             total,

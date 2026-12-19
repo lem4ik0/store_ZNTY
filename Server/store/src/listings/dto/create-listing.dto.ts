@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString, IsOptional, IsEnum } from "class-validator"
+import { IsNotEmpty, IsNumber, IsString, IsOptional } from "class-validator"
 
 export class CreateListingDto {
     @IsNotEmpty()
@@ -20,5 +20,10 @@ export class CreateListingDto {
     @IsNotEmpty()
     @IsString()
     city:string
+
+
+    @IsNotEmpty()
+    @IsString()
+    categorySlug:string
 
 }

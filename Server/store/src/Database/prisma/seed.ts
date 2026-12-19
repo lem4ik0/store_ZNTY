@@ -202,11 +202,7 @@ async function seedCategories() {
 
     await prisma.category.update({
       where: { id: category.id },
-      data: {
-        parents: {
-          set: parentId === undefined ? [] : [{ id: parentId }],
-        },
-      },
+      data: { parentId: parentId ?? null },
     })
   }
 
@@ -273,14 +269,14 @@ async function seedListings(users: Awaited<ReturnType<typeof seedUsers>>, catego
             where: { id: existing.id },
             data: {
               ...data,
-              categories: { set: [{ id: category.id }] },
+              categories: { connect: { id: category.id } },
             },
           })
         : await prisma.listing.create({
             data: {
               ...data,
               user: { connect: { id: user.id } },
-              categories: { connect: [{ id: category.id }] },
+              categories: { connect: { id: category.id } },
             },
           })
 

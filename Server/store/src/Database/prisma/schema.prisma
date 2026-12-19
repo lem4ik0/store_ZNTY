@@ -83,14 +83,15 @@ user User @relation(fields: [userId], references: [id])
 
 reviews Review[]
 
-categories Category[]
+categoryId Int @map("category_id")
+
+categories Category @relation(fields: [categoryId], references: [id])
 
 
 createdAt DateTime @default(now()) @map("created_at")
 updatedAt DateTime @updatedAt @map("updated_at")
 
-@@index([createdAt(sort: Asc),city,price(sort: Asc),status], map: "listings_city_price_asc_status_idx")
-@@index([createdAt(sort: Desc),city,price(sort: Desc),status], map: "listings_city_price_desc_status_idx") 
+@@index([status,categoryId,createdAt(sort: Desc)]) 
 
 @@map("listings")
 }
@@ -125,7 +126,9 @@ slug String @unique @map("category_slug")
 
 name String @unique @map("category_name")
 
-parents Category[] @relation("CategoryHierarchy")
+parentId Int? @map("parent_category_id")
+
+parent Category? @relation("CategoryHierarchy",fields: [parentId],references: [id])
 
 childrens Category[] @relation("CategoryHierarchy")
 
